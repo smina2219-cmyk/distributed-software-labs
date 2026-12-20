@@ -1,0 +1,5 @@
+syntax = "proto3";
+package echo;
+service EchoService { rpc Echo(stream EchoRequest) returns (stream EchoResponse); }
+message EchoRequest { int32 sequence = 1; string message = 2; }
+message EchoResponse { int32 sequence = 1; string message = 2; double server_timestamp = 3; }

@@ -1,0 +1,9 @@
+[project]
+name = "echo-assignment-python"
+version = "1.0.0"
+description = "Echo server laboratory: blocking TCP, asyncio TCP and bidirectional streaming gRPC"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["grpcio>=1.60", "grpcio-tools>=1.60", "matplotlib>=3.8"]
+[tool.pytest.ini_options]
+pythonpath = ["."]
