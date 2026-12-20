@@ -32,6 +32,6 @@ python grpc_echo/server_grpc.py
 
 - `tcp/` — blocking multithreaded TCP.
 - `async_tcp/` — event-loop TCP и клиент для конкурентного теста.
-- `grpc_echo/` — `.proto`, сгенерированный код и bidirectional streaming.
+- `grpc_echo/` — `.proto`, Protobuf-код и bidirectional streaming.
 - `tests/` — интеграционные тесты.
 - `benchmark.py` — измерения, CSV и графики.
