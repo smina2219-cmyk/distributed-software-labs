@@ -73,6 +73,7 @@ with (ROOT/'graphs/results.csv').open(encoding='utf-8') as f:
 table(['Подход','N','Avg RTT, ms','Min','Max','P95','msg/s'],rows)
 image(ROOT/'graphs/rtt.png','Рисунок 2 — Средний RTT при последовательном обмене')
 image(ROOT/'graphs/throughput.png','Рисунок 3 — Пропускная способность при последовательном обмене')
+image(ROOT/'graphs/architecture.png','Рисунок 1 — Архитектура трёх реализаций Echo')
 c=json.loads((ROOT/'graphs/async_500_clients.json').read_text())
 table(['Показатель','500 asyncio-клиентов'],[[k, f'{v:.3f}' if isinstance(v,float) else v] for k,v in c.items()])
 p('В последнем запуске при 1000 сообщениях TCP показал 39174.4 msg/s, asyncio — 19488.1 msg/s, а gRPC — 4523.6 msg/s. Разница объясняется моделью обслуживания, стоимостью HTTP/2 и сериализацией сообщений.')
@@ -104,5 +105,25 @@ p('Все четыре интеграционные проверки завер�
 page(); h('Приложение А. Исходный код')
 for fp in ['tcp/server_tcp.py','tcp/client_tcp.py','async_tcp/server_async.py','async_tcp/client_async.py','grpc_echo/echo.proto','grpc_echo/server_grpc.py','grpc_echo/client_grpc.py','benchmark.py','tests/test_echo.py']:
  h(fp,2); code(ROOT/fp)
+
+# Полное приложение с исходными измерениями, чтобы в отчёте не терялись исходные поля CSV/JSON.
+h('Приложение Б. Полный набор измерений benchmark')
+raw=[]
+with (ROOT/'graphs/results.csv').open(encoding='utf-8') as f:
+    for r in csv.DictReader(f):
+        raw.append([r[k] for k in ['server','messages','avg_rtt_ms','min_rtt_ms','max_rtt_ms','p95_rtt_ms','throughput_msg_s','elapsed_ms']])
+table(['server','messages','avg_rtt_ms','min_rtt_ms','max_rtt_ms','p95_rtt_ms','throughput_msg_s','elapsed_ms'], raw)
+p('В таблице сохранены все поля исходного CSV без округления: среднее, минимум, максимум и P95 RTT, пропускная способность и длительность серии. Отдельный JSON-тест содержит полный набор показателей для 500 клиентов.')
+table(['Поле JSON','Фактическое значение'], [[k, str(v)] for k,v in c.items()])
+h('Приложение В. Соответствие файлов требованиям')
+table(['Требование','Файл или артефакт','Проверка'],[
+ ['Blocking multithreaded TCP','tcp/server_tcp.py и tcp/client_tcp.py','pytest test_tcp'],
+ ['asyncio TCP','async_tcp/server_async.py и client_async.py','pytest test_async и 500 clients'],
+ ['Bidirectional gRPC','grpc_echo/echo.proto, server_grpc.py, client_grpc.py','pytest test_grpc_stream'],
+ ['Sequence и server timestamp','EchoRequest/EchoResponse в echo.proto','проверка sequence/message'],
+ ['RTT и throughput','graphs/results.csv','серии 10/100/1000'],
+ ['Графики','graphs/architecture.png, rtt.png, throughput.png','встроены в отчёт'],
+])
+
 doc.save(OUT/'РПО_1_Тихонов_Рябова_114М_новый.docx')
 print(OUT/'РПО_1_Тихонов_Рябова_114М_новый.docx')
